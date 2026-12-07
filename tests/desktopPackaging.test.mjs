@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [packageJson, tauriConfig, ollamaClient, desktopUi, runtimeScript, rustBackend, workflow] = await Promise.all([
+const [packageJson, tauriConfig, tauriWindowsConfig, ollamaClient, desktopUi, runtimeScript, rustBackend, workflow] = await Promise.all([
   readFile(new URL('../package.json', import.meta.url), 'utf8').then(JSON.parse),
   readFile(new URL('../src-tauri/tauri.conf.json', import.meta.url), 'utf8').then(JSON.parse),
+  readFile(new URL('../src-tauri/tauri.windows.conf.json', import.meta.url), 'utf8').then(JSON.parse),
   readFile(new URL('../src/desktop/ollama.js', import.meta.url), 'utf8'),
   readFile(new URL('../src/desktop/DesktopApp.jsx', import.meta.url), 'utf8'),
   readFile(new URL('../scripts/prepare-runtime.mjs', import.meta.url), 'utf8'),
@@ -14,7 +15,8 @@ const [packageJson, tauriConfig, ollamaClient, desktopUi, runtimeScript, rustBac
 
 test('Windows package embeds the standalone runtime and offline WebView2', () => {
   assert.equal(tauriConfig.version, '2.9.4');
-  assert.ok(tauriConfig.bundle.resources.includes('resources/ollama-windows-amd64.zip'));
+  const windowsResources = tauriWindowsConfig.bundle?.resources || [];
+  assert.ok(windowsResources.includes('resources/ollama-windows-amd64.zip'));
   assert.equal(tauriConfig.bundle.windows.webviewInstallMode.type, 'offlineInstaller');
   assert.equal(tauriConfig.bundle.windows.bundleVCRuntime, true);
 });

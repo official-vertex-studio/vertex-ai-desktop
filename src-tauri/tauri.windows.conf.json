@@ -1,0 +1,7 @@
+{
+  "bundle": {
+    "resources": [
+      "resources/ollama-windows-amd64.zip"
+    ]
+  }
+}
